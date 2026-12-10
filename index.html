@@ -196,7 +196,9 @@ button:not(:disabled):active{scale:.97}
 .life-hidden #snow i,.life-hidden .chibi-art,.life-hidden .couple-float,.life-hidden #alenMoodArt,.life-hidden .mood-particles span,.life-hidden .am-dream,.life-hidden .vr-disc,.life-hidden .vr-disc-wrap,.life-hidden .vr-spark,.life-hidden .am-star,.life-hidden .am-spark,.life-hidden .ornament,.life-hidden .door.today,.life-hidden .alen-mood::after,.life-hidden .am-art::before,.life-hidden .am-art::after{animation-play-state:paused!important}
 .hero h1 em,.hero .desc,.ribbon,.top .tag{animation:lifeReveal .75s var(--life-ease) both}
 .hero .desc{animation-delay:.12s}.ribbon{animation-delay:.2s}
-.bg-music.life-enter,.status.life-enter,.sectionhead.life-enter,.footer.life-enter{animation:lifeReveal .6s var(--life-ease) both}
+.bg-music.life-enter{animation:lifeFade .6s var(--life-ease) both}
+.status.life-enter,.sectionhead.life-enter,.footer.life-enter{animation:lifeReveal .6s var(--life-ease) both}
+@keyframes lifeFade{from{opacity:0}to{opacity:1}}
 #viviRomance .vr-heading{animation:lifeReveal .7s var(--life-ease) both}
 #vrTitle.life-change,#vrArtist.life-change{animation:lifeReveal .4s var(--life-ease) both}
 #vrLyrics button.current{transition:color .2s,background-color .2s}
