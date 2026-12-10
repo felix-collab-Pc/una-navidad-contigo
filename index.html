@@ -278,6 +278,19 @@ details[open] > summary{color:inherit}
 @media(max-width:600px){#snow i:nth-child(n+14){display:none}.chibi-auto{min-height:36px}.chibi-wink{font-size:14px}}
 @media(pointer:coarse){.chibi-auto{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}.chibi-touch-burst,.chibi-aura,.chibi-wink{animation:none!important}.chibi-react{animation:none!important}}
+</style><style id="chibiFaceRigCSS">
+/* Original image remains in layout as an accessible, static fallback. */
+.couple-stage .rig-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:none;z-index:0}
+#alenMood .am-art .rig-canvas{grid-area:1/1;display:none;min-width:0;min-height:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none;transform-origin:center 90%;z-index:0}
+#alenMood .am-art>img{grid-area:1/1}
+.rig-active>img{visibility:hidden!important}
+.couple-stage.rig-active .rig-canvas,#alenMood .am-art.rig-active .rig-canvas{display:block}
+.couple-stage .rig-canvas.chibi-art{animation:none!important;transform:none!important;translate:none!important}
+#alenMood .am-art .rig-canvas{animation:none!important;transform:none!important;translate:none!important}
+.couple-stage.rig-greeting .rig-canvas{animation:rigGreeting .58s ease-in-out both!important}
+#alenMood .am-art.rig-greeting .rig-canvas{animation:rigGreeting .58s ease-in-out both!important}
+@keyframes rigGreeting{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-4px) rotate(-1.8deg)}65%{transform:translateY(-2px) rotate(1.3deg)}}
+@media(prefers-reduced-motion:reduce){.rig-active>img{visibility:visible!important}.rig-active>.rig-canvas{display:none!important}}
 </style></head>
 <body><div id="snow" aria-hidden="true"></div><main class="shell"><header class="top"><span class="tag">Diciembre 2026</span><button id="editBtn" hidden>Personalizar</button></header>
 <section class="hero"><svg class="ornament" viewBox="0 0 180 140" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g stroke="#925471" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 35l4-8 4 8 8 3-8 4-4 8-4-8-8-4z" fill="#f1ca83" stroke="none"/><path d="M151 21l3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="#d8b5ee" stroke="none"/><path d="M51 94c-8-21 1-43 19-51 15-7 39-3 50 9 15 17 14 34 2 49-12 15-58 16-71-7z" fill="#fff7f1"/><path d="M54 61l-8-31q-1-7 7-4l25 18M108 44l26-16q5-2 4 5l-8 31" fill="#fff7f1"/><path d="M57 50l-4-15 14 9M119 44l12-8-4 15" stroke="#e9a4be" stroke-width="5"/><path d="M53 48Q65 4 100 13q22 5 32 29" fill="#de8eab"/><path d="M49 50q41-18 85-5l-1 13q-41-9-82 5z" fill="#fffdf5"/><circle cx="102" cy="14" r="10" fill="#fffdf5"/><path d="M72 76v5m39-5v5" stroke="#75465e" stroke-width="4"/><path d="M87 85q4 4 8 0m-4 3q-1 7-7 5m7-5q1 7 7 5"/><ellipse cx="65" cy="89" rx="7" ry="4" fill="#f3aac2" stroke="none"/><ellipse cx="118" cy="89" rx="7" ry="4" fill="#f3aac2" stroke="none"/><path d="M75 108q15-12 17 1 3-13 18-2l-5 15-13-7-12 7z" fill="#e5b7e5"/><path d="M25 97q-12-13-17-2-4 9 17 20 21-11 17-20-5-11-17 2z" fill="#eab1ce" stroke="none"/><path d="M151 87q-9-10-13-2-3 7 13 15 16-8 13-15-4-8-13 2z" fill="#b5e0cf" stroke="none"/></g></svg><p class="eyebrow">Un diciembre para recordar</p><h1>Una Navidad <em>contigo.</em></h1><p class="desc" id="intro"></p><section class="chibi-welcome" aria-label="Un saludo navideño de Alen y Cristal"><div class="couple-stage"><img class="chibi-art" id="chibiArt" alt="Alen y Cristal en versión chibi, con ropa de Navidad; Cristal se sonroja" decoding="async"><span class="couple-float cf-one" aria-hidden="true">♡</span><span class="couple-float cf-two" aria-hidden="true">✧</span><span class="couple-float cf-three" aria-hidden="true">♥</span><span class="chibi-aura" aria-hidden="true"></span><span class="chibi-wink" aria-hidden="true">✧</span><button id="coupleTouch" type="button" class="chibi-touch" aria-label="Dar un besito a los chibis"></button><span class="chibi-touch-burst" aria-hidden="true">♡</span></div><div class="chibi-words"><small>Alen dice…</small><div class="chibi-bubble" id="chibiPhrase" aria-live="polite">Te amo ♡</div><p>Un besito para mi pequeña hermosa.</p><button type="button" id="chibiNext" class="chibi-next">Otro besito ♡</button><button type="button" id="chibiAuto" class="chibi-auto" aria-pressed="true">Saludos automáticos: sí</button></div><span class="chibi-hearts" aria-hidden="true">♥</span></section><div class="rule">♥</div><div class="ribbon">PARA MI PEQUEÑA HERMOSA ♡</div></section>
@@ -769,5 +782,99 @@ refreshMood();
 (()=>{const targets=[...document.querySelectorAll('.hero,.chibi-welcome,.bg-music,#viviRomance,.status,.sectionhead,.footer')];if('IntersectionObserver' in window){const seen=new WeakSet();const observer=new IntersectionObserver(entries=>{for(const e of entries){e.target.classList.toggle('life-offscreen',!e.isIntersecting);if(e.isIntersecting&&!seen.has(e.target)){seen.add(e.target);if(e.target.matches('.bg-music,.status,.sectionhead,.footer'))e.target.classList.add('life-enter')}}},{rootMargin:'100px'});targets.forEach(e=>observer.observe(e));}
 function visibility(){document.documentElement.classList.toggle('life-hidden',document.hidden)}document.addEventListener('visibilitychange',visibility);visibility();
 for(const id of ['vrTitle','vrArtist']){const el=document.getElementById(id);if(!el)continue;let last=el.textContent;new MutationObserver(()=>{if(last===el.textContent)return;last=el.textContent;el.classList.remove('life-change');void el.offsetWidth;el.classList.add('life-change')}).observe(el,{childList:true,characterData:true,subtree:true})}
+})();
+</script><script id="chibiFaceRig">
+(()=>{'use strict';
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const couple=document.querySelector('.couple-stage'),mood=document.querySelector('#alenMood .am-art'),moodCard=document.getElementById('alenMood'),greeting=document.querySelector('.chibi-welcome');
+if(!couple||!mood||!greeting||!moodCard)return;
+// Eye rectangles are hand registered to the existing illustrations. Units are
+// pixels in a reference preview, scaled to the decoded natural image.
+// [cx,cy,half width,half patch height,half visible eye height, character group]
+const pairs=[
+ [[92,151,12,12,6,0],[126,145,10,11,5.5,0],[155,112,9,11,5,1],[190,99,12,12,6,1]],
+ [[81,154,11,12,6,0],[118,146,10,11,5.5,0],[191,111,12,12,6,1]],
+ [],
+ [[82,186,12,12,6,0],[120,180,11,12,6,0],[160,135,10,11,5.5,1],[196,126,12,12,6,1]],
+ [],
+ [[151,108,10,11,5.5,1],[191,96,12,12,6,1]]
+];
+const moods={
+ cansado:{w:316,h:600,eyes:[[118,179,25,19,9,0],[202,164,23,18,9,0]],breath:[.39,.70],period:5100},
+ feliz:{w:160,h:160,eyes:[[69,44,6,6,3.2,0],[89,44,6,6,3.2,0]],breath:[.36,.69],period:3100},
+ enamorado:{w:160,h:160,eyes:[[69,45,6,6,3,0],[89,45,6,6,3,0]],breath:[.36,.69],period:3900},
+ triste:{w:360,h:360,eyes:[[150,116,15,11,5,0],[199,113,14,11,5,0]],breath:[.39,.71],period:5900},
+ emocionado:{w:160,h:160,eyes:[[70,42,6,7,3.7,0],[91,44,6,7,3.7,0]],breath:[.33,.69],period:2600},
+ pensativo:{w:360,h:360,eyes:[[158,98,18,14,8,0],[205,90,16,13,7,0]],breath:[.38,.70],period:4600}
+};
+function setup(parent,img,isPair){
+ const canvas=document.createElement('canvas');canvas.className='rig-canvas'+(isPair?' chibi-art':'');canvas.setAttribute('aria-hidden','true');parent.insertBefore(canvas,img.nextSibling);
+ const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)return null;
+ const base=document.createElement('canvas'),bctx=base.getContext('2d',{alpha:true});
+ const patch=document.createElement('canvas'),pctx=patch.getContext('2d',{alpha:true});
+ if(!bctx||!pctx)return null;
+ const rig={parent,img,canvas,ctx,base,bctx,patch,pctx,isPair,ready:false,visible:true,source:'',config:null,next:[0,0],blink:[0,0],greetAt:0};
+ function reset(){rig.ready=false;parent.classList.remove('rig-active');if(reduced.matches||!img.complete||!img.naturalWidth)return;
+  const source=img.getAttribute('src')||'';if(!source)return;
+  const config=isPair?{w:280,h:280,eyes:pairs[Number(greeting.dataset.greeting)]||[],breath:[.57,.96],period:4200}:moods[moodCard.dataset.mood];
+  if(!config)return;
+  const scale=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight));const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+  canvas.width=base.width=w;canvas.height=base.height=h;try{bctx.drawImage(img,0,0,w,h);ctx.drawImage(base,0,0)}catch{return}
+  rig.config=config;rig.source=source;rig.ready=true;rig.next=[performance.now()+1500+Math.random()*1800,performance.now()+2300+Math.random()*1600];rig.blink=[0,0];parent.classList.add('rig-active');
+ }
+ rig.reset=reset;img.addEventListener('load',reset);img.addEventListener('error',()=>{rig.ready=false;parent.classList.remove('rig-active')});
+ new MutationObserver(()=>{if((img.getAttribute('src')||'')!==rig.source){rig.ready=false;parent.classList.remove('rig-active');if(img.complete)reset()}}).observe(img,{attributes:true,attributeFilter:['src']});
+ if(img.complete)reset();
+ return rig;
+}
+const rigs=[setup(couple,document.getElementById('chibiArt'),true),setup(mood,document.getElementById('alenMoodArt'),false)].filter(Boolean);
+if(!rigs.length)return;
+function amount(r,group,now){
+ if(now>=r.next[group]&&!r.blink[group])r.blink[group]=now;
+ if(!r.blink[group])return 0;
+ const t=(now-r.blink[group])/210;
+ if(t>=1){r.blink[group]=0;r.next[group]=now+3000+Math.random()*2700;return 0}
+ return Math.pow(Math.sin(Math.PI*t),.82);
+}
+// Warp each eye independently: compress the original eyelash/iris pixels;
+// stretch neighboring skin to preserve the edge of the original patch.
+function eye(r,e,a){
+ if(a<.025)return;
+ const {ctx,base,patch,pctx,config}=r,w=base.width,h=base.height;
+ const sx=w/config.w,sy=h/config.h;
+ const cx=e[0]*sx,cy=e[1]*sy,hw=e[2]*sx,hh=e[3]*sy,core=e[4]*sy;
+ const x=Math.max(0,Math.round(cx-hw)),y=Math.max(0,Math.round(cy-hh)),pw=Math.min(w-x,Math.round(hw*2)),ph=Math.min(h-y,Math.round(hh*2));
+ if(pw<3||ph<5)return;
+ patch.width=pw;patch.height=ph;
+ const mid=cy-y,c=Math.min(core,mid-1,ph-mid-1);if(c<1)return;
+ const n=Math.max(5,Math.min(18,pw));
+ for(let i=0;i<n;i++){
+  const l=Math.round(i*pw/n),rr=Math.round((i+1)*pw/n),cw=rr-l;if(!cw)continue;
+  const edge=Math.sin(Math.PI*(i+.5)/n),close=a*Math.min(1,edge*2.3);
+  const dest=Math.max(.55,c*(1-.92*close));
+  const top=mid-c,bot=mid+c,tTop=mid-dest,tBot=mid+dest;
+  pctx.drawImage(base,x+l,y,cw,top,l,0,cw,tTop);
+  pctx.drawImage(base,x+l,y+top,cw,2*c,l,tTop,cw,2*dest);
+  pctx.drawImage(base,x+l,y+bot,cw,ph-bot,l,tBot,cw,ph-tBot);
+ }
+ ctx.drawImage(patch,x,y);
+}
+// Chest expands and contracts in the existing artwork, keeping the head and
+// feet stationary. The smooth row weights eliminate hard seams.
+function draw(r,now){
+ const {ctx,base,config}=r,w=base.width,h=base.height;ctx.clearRect(0,0,w,h);ctx.drawImage(base,0,0);
+ const y0=Math.round(config.breath[0]*h),y1=Math.round(config.breath[1]*h),phase=(Math.sin(now*2*Math.PI/config.period)+1)/2;
+ for(let y=y0;y<y1;y+=4){const bh=Math.min(4,y1-y),weight=Math.sin(Math.PI*(y-y0)/(y1-y0)),d=w*.009*phase*weight;ctx.clearRect(0,y,w,bh);ctx.drawImage(base,0,y,w,bh,-d,y,w+2*d,bh)}
+ const a=[amount(r,0,now),amount(r,1,now)];for(const e of config.eyes)eye(r,e,a[e[5]||0]);
+}
+let raf=0,last=0;
+function active(r){return r.ready&&r.visible&&!document.hidden&&!reduced.matches}
+function loop(now){raf=0;if(now-last>=33){last=now;for(const r of rigs)if(active(r))draw(r,now)}if(rigs.some(active))raf=requestAnimationFrame(loop)}
+function kick(){if(!raf&&rigs.some(active))raf=requestAnimationFrame(loop)}
+if('IntersectionObserver' in window){const ob=new IntersectionObserver(entries=>{for(const e of entries){const r=rigs.find(x=>x.parent===e.target);if(r)r.visible=e.isIntersecting}kick()},{rootMargin:'40px'});rigs.forEach(r=>ob.observe(r.parent))}
+for(const r of rigs){r.img.addEventListener('load',kick);r.parent.addEventListener('click',()=>{r.parent.classList.remove('rig-greeting');void r.parent.offsetWidth;r.parent.classList.add('rig-greeting');setTimeout(()=>r.parent.classList.remove('rig-greeting'),600);if(r.ready){r.next[0]=performance.now()+100;r.next[1]=performance.now()+260;kick()}})}
+new MutationObserver(()=>{const r=rigs.find(x=>x.isPair);if(!r)return;r.reset();r.parent.classList.remove('rig-greeting');void r.parent.offsetWidth;r.parent.classList.add('rig-greeting');setTimeout(()=>r.parent.classList.remove('rig-greeting'),600);kick()}).observe(greeting,{attributes:true,attributeFilter:['data-greeting']});
+new MutationObserver(()=>{const r=rigs.find(x=>!x.isPair);if(r){r.reset();kick()}}).observe(moodCard,{attributes:true,attributeFilter:['data-mood']});
+document.addEventListener('visibilitychange',kick);reduced.addEventListener?.('change',()=>{rigs.forEach(r=>r.reset());kick()});kick();
 })();
 </script></body></html>
