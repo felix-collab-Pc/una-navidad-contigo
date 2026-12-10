@@ -1,0 +1,4 @@
+{
+  "description": "Fuentes directas de audio que el titular haya autorizado a reproducir en esta página. Cada entrada puede contener id (del catálogo original), audio (URL HTTPS o ruta relativa de un archivo), title, artist y lyrics (ruta o URL de un LRC autorizado con CORS). No se incluyen grabaciones ni letras.",
+  "tracks": []
+}
