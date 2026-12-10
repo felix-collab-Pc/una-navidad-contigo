@@ -43,7 +43,7 @@ let api=null,bg=null,bgReady=false,bgPlaying=false,wanted=false,mode='spotify',v
 const playlist='spotify:playlist:4KCdX2xrjfCg2d4j1HCkRh';
 const say=t=>{status.textContent=t};
 function shuffle(){queue=files.map((_,i)=>i);for(let i=queue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[queue[i],queue[j]]=[queue[j],queue[i]]}if(queue.length>1&&queue[0]===last)[queue[0],queue[1]]=[queue[1],queue[0]]}
-function nextLocal(){if(!files.length)return;if(!queue.length)shuffle();last=queue.shift();if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(files[last]);local.src=localUrl;local.load();mix(true)}
+function nextLocal(){if(!files.length)return;if(!queue.length)shuffle();last=queue.shift();if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(files[last]);local.src=localUrl;local.volume=songHold||externalHold?0:voicePlaying?0.10:0.65;local.load();mix(true)}
 function volumeTo(target){cancelAnimationFrame(fade);const start=local.volume,t0=performance.now();function tick(t){const p=Math.min(1,(t-t0)/220);local.volume=Math.max(0,Math.min(1,start+(target-start)*p));if(p<1)fade=requestAnimationFrame(tick)}if(target===0){local.volume=0;return}fade=requestAnimationFrame(tick)}
 function mix(force=false){
  const blocked=songHold||externalHold||(mode==='spotify'&&voicePlaying);
@@ -67,7 +67,7 @@ $('backgroundPlay').onclick=()=>{wanted=true;mix(true)};
 $('backgroundPause').onclick=()=>{wanted=false;local.pause();if(bgReady)bg.pause();say('Música en pausa.')};
 $('localMusicFiles').onchange=e=>{
  const selected=Array.from(e.target.files||[]);if(!selected.length)return;
- if(bgReady)bg.pause();files=selected;last=-1;shuffle();mode='local';wanted=true;$('localNext').hidden=false;$('returnSpotify').hidden=false;local.hidden=false;local.controls=true;nextLocal()
+ if(bgReady)bg.pause();files=selected;last=-1;shuffle();mode='local';wanted=true;$('localNext').hidden=false;$('returnSpotify').hidden=false;local.hidden=false;local.controls=false;nextLocal()
 };
 $('localNext').onclick=()=>nextLocal();
 $('returnSpotify').onclick=()=>{wanted=false;local.pause();mode='spotify';local.hidden=true;$('localNext').hidden=true;$('returnSpotify').hidden=true;lastBlocked=false;say('Toca Reproducir música o el reproductor Spotify.')};
@@ -94,7 +94,7 @@ function connectSong(token){
  const m=frame.src.match(/\/embed\/(track|playlist)\/([A-Za-z0-9]+)/);if(!m)return;
  const slot=document.createElement('div');slot.dataset.managed='true';frame.replaceWith(slot);
  api.createController(slot,{uri:'spotify:'+m[1]+':'+m[2],width:'100%',height:m[1]==='track'?152:352},c=>{
-  if(token!==observerToken||!song||!slot.isConnected&& !media.contains(slot)){try{c.destroy()}catch{}return}
+  if(token!==observerToken||!song||!media.contains(song)){try{c.destroy()}catch{}return}
   dedicated=c;let started=false,finished=false;
   c.addListener('playback_update',e=>{if(token!==observerToken)return;const d=e.data;if(!d||typeof d.isPaused!=='boolean')return;
    if(!d.isPaused){started=true;finished=false;songHold=true;externalHold=false;if(voice&&!voice.paused)voice.pause();mix()}
