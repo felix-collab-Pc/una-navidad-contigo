@@ -285,8 +285,8 @@ details[open] > summary{color:inherit}
 #alenMood .am-art>img{grid-area:1/1}
 .rig-active>img{visibility:hidden!important}
 .couple-stage.rig-active .rig-canvas,#alenMood .am-art.rig-active .rig-canvas{display:block}
-.couple-stage .rig-canvas.chibi-art{animation:none!important;transform:none!important;translate:none!important}
-#alenMood .am-art .rig-canvas{animation:none!important;transform:none!important;translate:none!important}
+.couple-stage .rig-canvas.chibi-art{animation:none!important;translate:none}
+#alenMood .am-art .rig-canvas{animation:none!important;translate:none}
 .couple-stage.rig-greeting .rig-canvas{animation:rigGreeting .58s ease-in-out both!important}
 #alenMood .am-art.rig-greeting .rig-canvas{animation:rigGreeting .58s ease-in-out both!important}
 @keyframes rigGreeting{0%,100%{transform:translateY(0) rotate(0)}28%{transform:translateY(-4px) rotate(-1.8deg)}65%{transform:translateY(-2px) rotate(1.3deg)}}
@@ -795,10 +795,11 @@ const pairs=[
  [[92,151,12,12,6,0],[126,145,10,11,5.5,0],[155,112,9,11,5,1],[190,99,12,12,6,1]],
  [[81,154,11,12,6,0],[118,146,10,11,5.5,0],[191,111,12,12,6,1]],
  [],
- [[82,186,12,12,6,0],[120,180,11,12,6,0],[160,135,10,11,5.5,1],[196,126,12,12,6,1]],
+ [[90,150,12,10,5,0],[130,144,11,10,5,0],[162,118,10,10,5,1],[205,104,12,10,5.5,1]],
  [],
  [[151,108,10,11,5.5,1],[191,96,12,12,6,1]]
 ];
+const mouths=[[180,130,13,9,3,1],[177,141,13,12,7,1],[170,130,13,12,7,1],[180,143,8,8,3,1],null,[181,124,11,8,3,1]];
 const moods={
  cansado:{w:316,h:600,eyes:[[118,179,25,19,9,0],[202,164,23,18,9,0]],breath:[.39,.70],period:5100},
  feliz:{w:160,h:160,eyes:[[69,44,6,6,3.2,0],[89,44,6,6,3.2,0]],breath:[.36,.69],period:3100},
@@ -816,11 +817,11 @@ function setup(parent,img,isPair){
  const rig={parent,img,canvas,ctx,base,bctx,patch,pctx,isPair,ready:false,visible:true,source:'',config:null,next:[0,0],blink:[0,0],greetAt:0};
  function reset(){rig.ready=false;parent.classList.remove('rig-active');if(reduced.matches||!img.complete||!img.naturalWidth)return;
   const source=img.getAttribute('src')||'';if(!source)return;
-  const config=isPair?{w:280,h:280,eyes:pairs[Number(greeting.dataset.greeting)]||[],breath:[.57,.96],period:4200}:moods[moodCard.dataset.mood];
+  const config=isPair?{w:280,h:280,eyes:pairs[Number(greeting.dataset.greeting)]||[],mouth:mouths[Number(greeting.dataset.greeting)]||null,breath:[.57,.96],period:4200}:moods[moodCard.dataset.mood];
   if(!config)return;
   const scale=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight));const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
   canvas.width=base.width=w;canvas.height=base.height=h;try{bctx.drawImage(img,0,0,w,h);ctx.drawImage(base,0,0)}catch{return}
-  rig.config=config;rig.source=source;rig.ready=true;rig.next=[performance.now()+1500+Math.random()*1800,performance.now()+2300+Math.random()*1600];rig.blink=[0,0];parent.classList.add('rig-active');
+  rig.config=config;rig.source=source;rig.ready=true;rig.next=[performance.now()+1500+Math.random()*1800,performance.now()+2300+Math.random()*1600];rig.blink=[0,0];rig.greetAt=isPair?performance.now():0;parent.classList.add('rig-active');
  }
  rig.reset=reset;img.addEventListener('load',reset);img.addEventListener('error',()=>{rig.ready=false;parent.classList.remove('rig-active')});
  new MutationObserver(()=>{if((img.getAttribute('src')||'')!==rig.source){rig.ready=false;parent.classList.remove('rig-active');if(img.complete)reset()}}).observe(img,{attributes:true,attributeFilter:['src']});
@@ -839,7 +840,7 @@ function amount(r,group,now){
 // Warp each eye independently: compress the original eyelash/iris pixels;
 // stretch neighboring skin to preserve the edge of the original patch.
 function eye(r,e,a){
- if(a<.025)return;
+ if(Math.abs(a)<.025)return;
  const {ctx,base,patch,pctx,config}=r,w=base.width,h=base.height;
  const sx=w/config.w,sy=h/config.h;
  const cx=e[0]*sx,cy=e[1]*sy,hw=e[2]*sx,hh=e[3]*sy,core=e[4]*sy;
@@ -851,7 +852,7 @@ function eye(r,e,a){
  for(let i=0;i<n;i++){
   const l=Math.round(i*pw/n),rr=Math.round((i+1)*pw/n),cw=rr-l;if(!cw)continue;
   const edge=Math.sin(Math.PI*(i+.5)/n),close=a*Math.min(1,edge*2.3);
-  const dest=Math.max(.55,c*(1-.92*close));
+  const dest=Math.min(mid-.5,ph-mid-.5,Math.max(.55,c*(1-.92*close)));
   const top=mid-c,bot=mid+c,tTop=mid-dest,tBot=mid+dest;
   pctx.drawImage(base,x+l,y,cw,top,l,0,cw,tTop);
   pctx.drawImage(base,x+l,y+top,cw,2*c,l,tTop,cw,2*dest);
@@ -866,13 +867,14 @@ function draw(r,now){
  const y0=Math.round(config.breath[0]*h),y1=Math.round(config.breath[1]*h),phase=(Math.sin(now*2*Math.PI/config.period)+1)/2;
  for(let y=y0;y<y1;y+=4){const bh=Math.min(4,y1-y),weight=Math.sin(Math.PI*(y-y0)/(y1-y0)),d=w*.009*phase*weight;ctx.clearRect(0,y,w,bh);ctx.drawImage(base,0,y,w,bh,-d,y,w+2*d,bh)}
  const a=[amount(r,0,now),amount(r,1,now)];for(const e of config.eyes)eye(r,e,a[e[5]||0]);
+ if(r.isPair&&config.mouth&&r.greetAt){const elapsed=now-r.greetAt;if(elapsed>=0&&elapsed<1600){const envelope=Math.min(1,elapsed/180,(1600-elapsed)/220);const syllable=Math.pow(Math.sin(elapsed*Math.PI/230),2);eye(r,config.mouth,-.44*envelope*syllable)}else if(elapsed>=1600)r.greetAt=0}
 }
 let raf=0,last=0;
 function active(r){return r.ready&&r.visible&&!document.hidden&&!reduced.matches}
 function loop(now){raf=0;if(now-last>=33){last=now;for(const r of rigs)if(active(r))draw(r,now)}if(rigs.some(active))raf=requestAnimationFrame(loop)}
 function kick(){if(!raf&&rigs.some(active))raf=requestAnimationFrame(loop)}
 if('IntersectionObserver' in window){const ob=new IntersectionObserver(entries=>{for(const e of entries){const r=rigs.find(x=>x.parent===e.target);if(r)r.visible=e.isIntersecting}kick()},{rootMargin:'40px'});rigs.forEach(r=>ob.observe(r.parent))}
-for(const r of rigs){r.img.addEventListener('load',kick);r.parent.addEventListener('click',()=>{r.parent.classList.remove('rig-greeting');void r.parent.offsetWidth;r.parent.classList.add('rig-greeting');setTimeout(()=>r.parent.classList.remove('rig-greeting'),600);if(r.ready){r.next[0]=performance.now()+100;r.next[1]=performance.now()+260;kick()}})}
+for(const r of rigs){r.img.addEventListener('load',kick);r.parent.addEventListener('click',()=>{r.parent.classList.remove('rig-greeting');void r.parent.offsetWidth;r.parent.classList.add('rig-greeting');setTimeout(()=>r.parent.classList.remove('rig-greeting'),600);if(r.ready){r.next[0]=performance.now()+100;r.next[1]=performance.now()+260;r.greetAt=performance.now();kick()}})}
 new MutationObserver(()=>{const r=rigs.find(x=>x.isPair);if(!r)return;r.reset();r.parent.classList.remove('rig-greeting');void r.parent.offsetWidth;r.parent.classList.add('rig-greeting');setTimeout(()=>r.parent.classList.remove('rig-greeting'),600);kick()}).observe(greeting,{attributes:true,attributeFilter:['data-greeting']});
 new MutationObserver(()=>{const r=rigs.find(x=>!x.isPair);if(r){r.reset();kick()}}).observe(moodCard,{attributes:true,attributeFilter:['data-mood']});
 document.addEventListener('visibilitychange',kick);reduced.addEventListener?.('change',()=>{rigs.forEach(r=>r.reset());kick()});kick();
