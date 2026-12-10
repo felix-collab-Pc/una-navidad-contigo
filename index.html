@@ -437,9 +437,9 @@ function refreshGift(){
  const nextVoice=media.querySelector('audio'),nextSong=media.querySelector('.song');
  if(nextVoice!==voice){voice=nextVoice;voicePlaying=!!voice&&!voice.paused&&!voice.ended}
  if(nextSong!==song){
-  observerToken++;clearDedicated();song=nextSong;songHold=!!song&&!voice;externalHold=false;
+  observerToken++;clearDedicated();song=nextSong;songHold=false;externalHold=false;
   if(song){
-   const note=document.createElement('p');note.className='music-note';note.textContent='La música de fondo se pausa para esta dedicatoria. Si escuchas fuera de la página, puedes volver a activarla al cerrar el regalo.';song.append(note);
+   const note=document.createElement('p');note.className='music-note';note.textContent='La playlist sigue sonando mientras lees la carta. Solo se pausa si abres la canción dedicada o reproduces un audio de voz.';song.append(note);
    const resume=document.createElement('button');resume.type='button';resume.className='ghost';resume.textContent='Terminé de escuchar · continuar música';resume.onclick=()=>{if(dedicated)dedicated.pause();releaseSong()};song.append(resume);
    song.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{externalHold=true;songHold=true;mix()}));
 
@@ -786,7 +786,7 @@ function youtubeAPI(){
 function disposeYouTube(){++ytToken;clearTimeout(ytLoadTimer);ytLoadTimer=0;if(ytObserver)ytObserver.disconnect();ytObserver=null;const p=ytPlayer;ytPlayer=null;ytReady=false;ytVisible=false;ytLastState=-1;ytUserPaused=false;ytMetaKey='';ytProgramPause=false;if(p)try{p.destroy()}catch{}closeVideoDock()}
 function youtubeCanShow(){return !!ytPlayer&&ytReady&&ytVisible&&!document.hidden&&!dock.hidden&&!songHold&&!externalHold&&!voicePlaying&&vrExternal?.provider==='YouTube'}
 function youtubeAllowed(){return youtubeCanShow()&&wanted&&!ytUserPaused}
-function pauseYouTube(){if(!ytPlayer)return;ytProgramPause=ytLastState===1||ytLastState===3;try{ytPlayer.pauseVideo()}catch{ytProgramPause=false}}
+function pauseYouTube(){if(!ytPlayer||ytLastState===2||ytLastState===0)return;ytProgramPause=true;try{ytPlayer.pauseVideo()}catch{ytProgramPause=false}}
 function ytIdentity(){try{return ytPlayer?.getVideoData()?.video_id||''}catch{return ''}}
 function youtubeClock(){if(vrExternal?.provider!=='YouTube'||!ytReady||!ytPlayer)return;try{const pos=Number(ytPlayer.getCurrentTime()),dur=Number(ytPlayer.getDuration());if(Number.isFinite(pos)&&pos>=0)setSCClock(pos);if(Number.isFinite(dur)&&dur>0){scDuration=dur;if(scPlaying)readYouTubeMetadata()}}catch{}}
 function readYouTubeMetadata(){if(vrExternal?.provider!=='YouTube'||!ytReady||!ytPlayer)return;const t=vrExternal;let dur=0;try{if(ytIdentity()!==t.id)return;dur=Number(ytPlayer.getDuration())}catch{return}if(!(dur>0))return;scDuration=dur;const key=t.id+'|'+Math.round(dur);if(ytMetaKey===key)return;ytMetaKey=key;lookupLyrics({title:t.title,artist:t.artist,key:'official:'+t.id},true)}
