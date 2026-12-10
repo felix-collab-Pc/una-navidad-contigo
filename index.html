@@ -376,7 +376,7 @@ function nextAutomaticSong(){
  if(!officialQueue.length){
   officialQueue=tracks.slice();
   if(shuffleEnabled){for(let i=officialQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[officialQueue[i],officialQueue[j]]=[officialQueue[j],officialQueue[i]]}}
-  let previous=vrExternal?.url;try{previous=previous||sessionStorage.getItem('navidad-last-song')||localStorage.getItem('navidad-last-song')}catch{}
+  let previous=vrExternal?.url||automaticHistory[automaticHistory.length-1]?.url;try{previous=previous||sessionStorage.getItem('navidad-last-song')||localStorage.getItem('navidad-last-song')}catch{}
   const i=officialQueue.findIndex(t=>t.url===previous);if(officialQueue.length>1&&i===0){officialQueue.push(officialQueue.shift())}
  }
  const next=officialQueue.shift();if(next){automaticHistory.push(next);if(automaticHistory.length>80)automaticHistory.shift();try{localStorage.setItem('navidad-last-song',next.url);sessionStorage.setItem('navidad-last-song',next.url)}catch{}}return next;
