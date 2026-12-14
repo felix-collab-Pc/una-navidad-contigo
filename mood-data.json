@@ -1,10 +1,10 @@
 {
   "version": 2,
   "current": {
-    "mood": "triste",
-    "title": "Me siento mal, estresado y cansado",
-    "message": "Hoy me siento mal, estoy estresado, cansado y con mucho sueño.",
-    "updatedAt": "2026-12-10T19:07:23.760Z"
+    "mood": "feliz",
+    "title": "Estoy feliz ♡",
+    "message": "Hoy estoy feliz y quiero compartir esa alegría. 😊",
+    "updatedAt": "2026-12-14T00:31:00-03:00"
   },
   "moods": {
     "cansado": {
