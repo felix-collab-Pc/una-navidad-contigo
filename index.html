@@ -1333,7 +1333,7 @@ function makeDoll(isGirl,x){
  const torso=mesh(new THREE.CapsuleGeometry(.38,.48,8,20),outfit,body,0,.79,0);torso.scale.set(1,.9,.8);
  if(isGirl){mesh(new THREE.CylinderGeometry(.31,.52,.38,32),outfit,body,0,.48,0);const collar=mesh(new THREE.TorusGeometry(.22,.055,8,32,Math.PI),white,body,0,1.13,.24);collar.rotation.x=Math.PI;sphere(body,white,0,1.13,.32,.07,.09,.06)}
  else box(body,white,0,1.12,.28,.28,.09,.06);
- for(const side of [-1,1]){mesh(new THREE.CapsuleGeometry(.105,.34,5,12),skin,body,side*.2,.25,0);sphere(body,outfit,side*.2,.075,.12,.18,.095,.27)}
+ const legs=[];for(const side of [-1,1]){const leg=new THREE.Group();leg.position.set(side*.2,.38,0);body.add(leg);mesh(new THREE.CapsuleGeometry(.105,.29,5,12),skin,leg,0,-.12,0);sphere(leg,outfit,0,-.29,.12,.18,.095,.27);legs.push(leg)}
  const head=new THREE.Group();head.position.set(0,2.05,0);body.add(head);sphere(head,skin,0,0,0,.88,.82,.72);sphere(head,hair,0,.46,-.15,.94,.66,.8);
  const shade=mat(isGirl?0x392426:0x382322,.48),highlight=mat(isGirl?0x604443:0x654743,.48);
  function tapered(points,radius,material,parent=head){
@@ -1370,7 +1370,7 @@ function makeDoll(isGirl,x){
  for(const side of [-1,1]){sphere(head,black,side*.32,-.13,.65,.135,.205,.075);sphere(head,white,side*.32-.035,-.055,.718,.035,.045,.018);sphere(head,pink,side*.52,-.36,.57,.16,.07,.025)}
  const smile=mesh(new THREE.TorusGeometry(.095,.014,6,24,Math.PI),brown,head,0,-.39,.68);smile.rotation.z=Math.PI;
  const arms=[];for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.34,1.14,0);body.add(pivot);const sleeve=mesh(new THREE.CapsuleGeometry(.105,.43,5,12),outfit,pivot,side*.08,-.27,0);sleeve.rotation.z=side*-.22;sphere(pivot,skin,side*.13,-.52,.02,.12,.12,.12);arms.push(pivot)}
- return {root,body,head,arms};
+ return {root,body,head,arms,legs};
 }
 const alen=makeDoll(false,-1.05),cristal=makeDoll(true,.95);
 cristal.root.scale.setScalar(.98);
@@ -1380,7 +1380,7 @@ new ResizeObserver(resize).observe(stage);resize();
 let mode='idle',start=0,raf=0,alive=true;const clock=new THREE.Clock();
 function animate(){if(!alive)return;raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();for(const d of [alen,cristal]){d.body.position.y=Math.sin(t*2+d.root.position.x)*.025;d.head.rotation.z=Math.sin(t*1.4+d.root.position.x)*.025}
  if(mode==='wave'){const p=Math.min((t-start)/1.7,1);for(const d of [alen,cristal])d.arms[1].rotation.z=-Math.sin(p*Math.PI*5)*.95;if(p>=1){mode='idle';for(const d of [alen,cristal])d.arms[1].rotation.z=0}}
- if(mode==='walk'){const p=Math.min((t-start)/1.8,1);alen.root.position.x=-1.05+Math.sin(p*Math.PI)*.45;cristal.root.position.x=.95-Math.sin(p*Math.PI)*.35;for(const d of [alen,cristal])d.body.rotation.z=Math.sin(t*12)*.08;if(p>=1){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal])d.body.rotation.z=0}}
+ if(mode==='walk'){const p=Math.min((t-start)/1.8,1);alen.root.position.x=-1.05+Math.sin(p*Math.PI)*.45;cristal.root.position.x=.95-Math.sin(p*Math.PI)*.35;for(const d of [alen,cristal]){d.body.rotation.z=Math.sin(t*12)*.08;d.legs[0].rotation.x=Math.sin(t*12)*.45;d.legs[1].rotation.x=-Math.sin(t*12)*.45;}if(p>=1){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.body.rotation.z=0;d.legs[0].rotation.x=0;d.legs[1].rotation.x=0}}}
  if(mode==='hug'){const p=Math.min((t-start)/1.5,1);alen.root.position.x=-1.05+p*.48;cristal.root.position.x=.95-p*.48;if(p>=1.0){mode='idle';alen.root.position.x=-.57;cristal.root.position.x=.47;setTimeout(()=>{alen.root.position.x=-1.05;cristal.root.position.x=.95},500)}}
  star.rotation.y=t*.6;star.position.y=2.82+Math.sin(t*2)*.05;renderer.render(scene,camera)}
 function trigger(m){mode=m;start=clock.getElapsedTime();if(m==='wave')document.getElementById('dollsMessage').textContent='¡Hola! Alen y Cristal te saludan desde su casita ♡';if(m==='walk')document.getElementById('dollsMessage').textContent='¡Vamos a pasear entre las luces y los regalos!';if(m==='hug')document.getElementById('dollsMessage').textContent='Un abrazo calentito bajo el arbolito ♡'}
