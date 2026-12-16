@@ -1354,13 +1354,18 @@ function makeDoll(isGirl,x){
   // Libro clásico a tijera: raya central visible, flequillo abierto en dos cortinas,
   // volumen redondeado arriba y laterales llenos; no es un degradado.
   for(const side of [-1,1]){
-   tapered([[0,.69,.59],[side*.12,.64,.69],[side*.3,.48,.73],[side*.46,.2,.69],[side*.53,-.1,.54]],.19,shade);
-   tapered([[side*.06,.67,.61],[side*.23,.56,.72],[side*.4,.32,.72],[side*.53,.03,.62]],.105,hair);
-   tapered([[side*.08,.69,.74],[side*.27,.47,.77],[side*.45,.2,.73]],.013,highlight);
-   sphere(head,hair,side*.79,-.05,-.02,.19,.43,.5);
+   // Corte de librito: volumen superior redondeado y dos cortinas simétricas
+   // que nacen desde la raya central y se abren sobre la frente.
+   tapered([[0,.73,.52],[side*.13,.69,.66],[side*.31,.53,.74],[side*.47,.25,.72],[side*.54,-.08,.55]],.205,shade);
+   tapered([[side*.055,.7,.62],[side*.22,.59,.74],[side*.4,.36,.76],[side*.53,.04,.65]],.12,hair);
+   tapered([[side*.09,.71,.755],[side*.27,.52,.79],[side*.44,.24,.76]],.014,highlight);
+   // Mechón lateral con caída natural, sin degradado ni laterales rapados.
+   tapered([[side*.67,.36,.22],[side*.77,.08,.3],[side*.79,-.23,.3]],.105,hair);
+   sphere(head,hair,side*.79,-.05,-.02,.2,.44,.51);
   }
   sphere(head,hair,0,-.39,-.28,.64,.2,.43);
-  tapered([[0,.72,.59],[0,.55,.7],[0,.38,.73]],.014,highlight);
+  // Raya central sutil que define el peinado de cortina.
+  tapered([[0,.76,.57],[0,.63,.7],[0,.49,.765]],.018,mat(0x80605a,.6));
  }else{
   // Cristal: unmistakable full straight fringe (flequillo), not a centre-parted curtain.
   // A smooth forehead panel sits across the brow; individual tapered locks add 3D texture.
