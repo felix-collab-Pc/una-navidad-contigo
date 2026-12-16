@@ -1423,7 +1423,12 @@ function animate(){if(!alive)return;raf=requestAnimationFrame(animate);const t=c
  }
  if(mode==='wave'){const p=Math.min((t-start)/2.2,1);for(const d of [alen,cristal]){d.arms[1].rotation.z=-.18-Math.sin(p*Math.PI*6)*.78;d.arms[1].rotation.x=-.18}if(p>=1){mode='idle';for(const d of [alen,cristal]){d.arms[1].rotation.z=0;d.arms[1].rotation.x=0}}}
  if(mode==='walk'){const p=Math.min((t-start)/2.1,1);alen.root.position.x=-1.05+Math.sin(p*Math.PI)*.45;cristal.root.position.x=.95-Math.sin(p*Math.PI)*.35;for(const d of [alen,cristal]){const stride=t*10;d.body.rotation.z=Math.sin(stride)*.055;d.legs[0].rotation.x=Math.sin(stride)*.52;d.legs[1].rotation.x=-Math.sin(stride)*.52;d.arms[0].rotation.z=Math.sin(stride)*.28;d.arms[1].rotation.z=-Math.sin(stride)*.28;}if(p>=1){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.body.rotation.z=0;d.legs[0].rotation.x=0;d.legs[1].rotation.x=0;d.arms[0].rotation.z=0;d.arms[1].rotation.z=0}}}
- if(mode==='hug'){const p=Math.min((t-start)/1.5,1);alen.root.position.x=-1.05+p*.48;cristal.root.position.x=.95-p*.48;for(const d of [alen,cristal]){d.arms[0].rotation.z=.9*p;d.arms[1].rotation.z=-.9*p;d.body.rotation.y=(d===alen?.12:-.12)*p}if(p>=1){mode='idle';alen.root.position.x=-.57;cristal.root.position.x=.47;for(const d of [alen,cristal]){d.arms[0].rotation.z=.9;d.arms[1].rotation.z=-.9;d.body.rotation.y=d===alen?.12:-.12}}}
+ if(mode==='hug'){
+  const elapsed=t-start,approach=Math.min(elapsed/.8,1),release=Math.max(0,Math.min((elapsed-1.35)/.8,1)),hold=approach*(1-release);
+  alen.root.position.x=-1.05+hold*.48;cristal.root.position.x=.95-hold*.48;
+  for(const d of [alen,cristal]){d.arms[0].rotation.z=.9*hold;d.arms[1].rotation.z=-.9*hold;d.body.rotation.y=(d===alen?.12:-.12)*hold}
+  if(elapsed>=2.15){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.arms.forEach(a=>a.rotation.set(0,0,0));d.body.rotation.set(0,0,0)}}
+ }
  star.rotation.y=t*.6;star.position.y=2.82+Math.sin(t*2)*.05;renderer.render(scene,camera)}
 function trigger(m){
  mode=m;start=clock.getElapsedTime();
