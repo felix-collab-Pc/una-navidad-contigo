@@ -1339,19 +1339,26 @@ function makeDoll(isGirl,x){
  // hair cap and rear volume
  sphere(head,hair,0,.48,-.13,.91,.62,.78);
  // fringe separated curved locks framing the forehead, classic center-parted curtains for Alen
+ const strandMat=mat(isGirl?0x3a2526:0x4a302d,.58),shine=mat(isGirl?0x563b3a:0x624442,.58);
+ function lock(pts,r=.012,material=shine){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));mesh(new THREE.TubeGeometry(curve,24,r,8,false),material,head)}
+ function curtain(side,wide){
+   const sh=new THREE.Shape();sh.moveTo(0,.59);sh.bezierCurveTo(side*.12,.67,side*.38,.62,side*wide,.43);sh.bezierCurveTo(side*(wide+.05),.18,side*(wide-.05),-.03,side*(wide-.2),-.18);sh.bezierCurveTo(side*(wide-.3),-.02,side*.18,.25,0,.59);
+   const panel=mesh(new THREE.ShapeGeometry(sh,24),strandMat,head,0,0,.645);panel.material.side=THREE.DoubleSide;
+ }
  if(!isGirl){
-   for(const side of [-1,1]){
-    const bang=sphere(head,brown,side*.27,.38,.59,.31,.43,.16);bang.rotation.z=side*.18;
-   }
-   // neat scissor-cut side panels, not a skin fade
-   sphere(head,hair,-.79,.03,-.02,.18,.48,.55);sphere(head,hair,.79,.03,-.02,.18,.48,.55);
+   // Alen: classic scissor-cut libro / curtain haircut, softly parted in the centre.
+   // Full rounded crown, two natural curtain sections and tidy scissor-length sides.
+   curtain(-1,.53);curtain(1,.53);
+   sphere(head,hair,-.78,-.04,-.02,.18,.43,.5);sphere(head,hair,.78,-.04,-.02,.18,.43,.5);
+   sphere(head,hair,0,-.39,-.28,.64,.2,.43);
+   for(let j=0;j<6;j++){const y=.68-j*.075;lock([[-.68,y,.35],[-.45,y+.07,.48],[-.18,y+.02,.58],[-.035,y-.11,.66]]);lock([[.68,y,.35],[.45,y+.07,.48],[.18,y+.02,.58],[.035,y-.11,.66]])}
  }else{
-   for(const side of [-1,1]){const bang=sphere(head,brown,side*.25,.36,.58,.32,.45,.16);bang.rotation.z=side*.12}
-   // long twin falling side locks and large rear hair mass
-   sphere(head,hair,-.82,-.47,-.12,.23,.8,.3);sphere(head,hair,.82,-.43,-.12,.23,.78,.3);
-   // glasses, clear rounded rims and bridge
-   for(const side of [-1,1]){const rim=new THREE.Mesh(new THREE.TorusGeometry(.23,.027,8,32),dark);rim.position.set(side*.31,.02,.68);head.add(rim)}
-   box(head,dark,0,.02,.68,.17,.035,.035);
+   // Cristal: long dark hair, full straight fringe and long locks framing her face.
+   curtain(-1,.56);curtain(1,.56);
+   sphere(head,hair,-.84,-.45,-.1,.22,.83,.32);sphere(head,hair,.84,-.43,-.1,.22,.82,.32);sphere(head,hair,0,-.58,-.37,.78,.34,.42);
+   for(let j=0;j<5;j++){const y=.67-j*.08;lock([[-.72,y,.34],[-.49,y+.06,.48],[-.22,y+.01,.58],[-.04,y-.12,.65]],.011);lock([[.72,y,.34],[.49,y+.06,.48],[.22,y+.01,.58],[.04,y-.12,.65]],.011)}
+   for(const side of [-1,1]){const rim=mesh(new THREE.TorusGeometry(.235,.025,10,40),dark,head,side*.31,-.015,.68);rim.scale.set(1,.9,1)}
+   box(head,dark,0,-.01,.68,.16,.035,.035);
  }
  // face: eyes, catchlights, blush, tiny smile
  for(const side of [-1,1]){sphere(head,black,side*.32,-.13,.65,.13,.2,.075);sphere(head,white,side*.32-.035,-.06,.718,.035,.045,.018);sphere(head,pink,side*.52,-.36,.57,.16,.07,.025)}
