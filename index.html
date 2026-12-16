@@ -1300,6 +1300,7 @@ render();receive();
 </script><script type="module" id="alenTrue3D">
 (async()=>{
 const stage=document.getElementById('alen3DStage');if(!stage)return;
+stage.innerHTML='<div style="height:100%;min-height:310px;display:grid;place-items:center;background:linear-gradient(145deg,#f8e8e2,#e9d6d1);color:#805568;font:600 14px system-ui">Preparando nuestra casita navideña… ♡</div>';
 try{
 const loadThree=()=>Promise.race([
  import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
@@ -1311,7 +1312,7 @@ const THREE=await loadThree();
 if(!window.WebGLRenderingContext)throw new Error('Este navegador no ofrece WebGL');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf5e6e2);scene.fog=new THREE.Fog(0xf5e6e2,9,18);
 const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,3.5,10.8);camera.lookAt(0,1.55,0);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;stage.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;stage.replaceChildren(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xfff4e8,0x82616a,2.1));
 const key=new THREE.DirectionalLight(0xffe3c2,3.2);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
 const fill=new THREE.PointLight(0xffc6d8,35,12);fill.position.set(4,3,3);scene.add(fill);
