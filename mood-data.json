@@ -1,10 +1,10 @@
 {
   "version": 2,
   "current": {
-    "mood": "feliz",
-    "title": "Estoy feliz ♡",
-    "message": "Hoy estoy feliz y quiero compartir esa alegría. 😊",
-    "updatedAt": "2026-12-14T00:31:00-03:00"
+    "mood": "triste",
+    "title": "Hoy estoy triste y muy preocupado ♡",
+    "message": "Hoy no me siento bien. Estoy demasiado triste y tengo muchas preocupaciones en la cabeza. Me está costando un montón estar tranquilo; solo necesito un poquito de cariño, paciencia y comprensión. ♡",
+    "updatedAt": "2026-12-16T14:41:00-03:00"
   },
   "moods": {
     "cansado": {
