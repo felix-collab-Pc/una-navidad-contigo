@@ -1379,7 +1379,10 @@ function makeDoll(isGirl,x){
   // Large dark glasses remain visible beneath the fringe.
   for(const side of [-1,1]){
     const rim=mesh(new THREE.TorusGeometry(.235,.027,10,40),dark,head,side*.31,-.015,.68);rim.scale.set(1,.9,1);
+    const temple=mesh(new THREE.CapsuleGeometry(.018,.28,4,8),dark,head,side*.54,-.005,.37);
+    temple.rotation.y=side*-.72;temple.rotation.z=side*-.12;
   }
+  const bridge=mesh(new THREE.CapsuleGeometry(.018,.105,4,8),dark,head,0,-.005,.72);bridge.rotation.z=Math.PI/2;
   box(head,dark,0,-.01,.68,.16,.035,.035);
  }
  // Rounded ears, layered eye details, soft eyebrows and a tiny sculpted nose.
@@ -1402,7 +1405,7 @@ function makeDoll(isGirl,x){
  // Small outfit details make the silhouettes feel designed rather than plain primitives.
  if(isGirl){
   for(let i=0;i<3;i++)sphere(body,gold,0,.91-i*.13,.315,.035,.035,.018);
-  const bow=sphere(body,pink,0,1.15,.34,.11,.065,.035);bow.rotation.z=.3;
+  sphere(head,pink,.57,.61,.49,.12,.075,.055);sphere(head,pink,.69,.62,.49,.09,.055,.045);sphere(head,gold,.63,.62,.545,.035,.035,.025);
  }else{
   box(body,mat(0x9b394a),0,.91,.32,.12,.35,.035);
   for(let i=0;i<2;i++)sphere(body,gold,0,.94-i*.12,.35,.025,.025,.018);
@@ -1416,24 +1419,46 @@ function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)retur
 new ResizeObserver(resize).observe(stage);resize();
 let mode='idle',start=0,raf=0,alive=true;const clock=new THREE.Clock();
 function animate(){if(!alive)return;raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();for(const d of [alen,cristal]){
-  d.body.position.y=Math.sin(t*2+d.root.position.x)*.025;
-  d.head.rotation.z=Math.sin(t*1.4+d.root.position.x)*.025;
+  const phase=t*2.15+(d===alen?0:1.1);
+  if(mode==='idle'){
+   d.body.position.y=Math.sin(phase)*.035;
+   d.body.rotation.z=Math.sin(t*1.05+(d===alen?0:1.5))*.018;
+   d.head.rotation.z=Math.sin(t*1.25+(d===alen?0:1.2))*.035;
+   d.head.rotation.x=Math.sin(t*.8+(d===alen?0:1.4))*.018;
+   d.arms[0].rotation.z=Math.sin(t*1.8+(d===alen?0:1))*.035;
+   d.arms[1].rotation.z=-Math.sin(t*1.8+(d===alen?0:1))*.035;
+  }
   // Natural blink: briefly compress the eye region, then restore it.
   const blink=((t+d.blink)%4.2);d.head.children.forEach(o=>{if(o.geometry?.type==='SphereGeometry'&&o.material===black)o.scale.y=blink<.16?.025:.205});
  }
- if(mode==='wave'){const p=Math.min((t-start)/2.2,1);for(const d of [alen,cristal]){d.arms[1].rotation.z=-.18-Math.sin(p*Math.PI*6)*.78;d.arms[1].rotation.x=-.18}if(p>=1){mode='idle';for(const d of [alen,cristal]){d.arms[1].rotation.z=0;d.arms[1].rotation.x=0}}}
- if(mode==='walk'){const p=Math.min((t-start)/2.1,1);alen.root.position.x=-1.05+Math.sin(p*Math.PI)*.45;cristal.root.position.x=.95-Math.sin(p*Math.PI)*.35;for(const d of [alen,cristal]){const stride=t*10;d.body.rotation.z=Math.sin(stride)*.055;d.legs[0].rotation.x=Math.sin(stride)*.52;d.legs[1].rotation.x=-Math.sin(stride)*.52;d.arms[0].rotation.z=Math.sin(stride)*.28;d.arms[1].rotation.z=-Math.sin(stride)*.28;}if(p>=1){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.body.rotation.z=0;d.legs[0].rotation.x=0;d.legs[1].rotation.x=0;d.arms[0].rotation.z=0;d.arms[1].rotation.z=0}}}
+ if(mode==='wave'){
+  const elapsed=t-start,p=Math.min(elapsed/2.6,1),fade=Math.min(elapsed/.25,1);
+  for(const d of [alen,cristal]){d.arms[1].rotation.z=fade*(.92+Math.sin(p*Math.PI*8)*.22);d.arms[1].rotation.x=-.16;d.head.rotation.z=(d===alen?-.06:.06)+Math.sin(p*Math.PI*2)*.035}
+  if(p>=1){mode='idle';for(const d of [alen,cristal]){d.arms[1].rotation.set(0,0,0);d.head.rotation.set(0,0,0)}}
+ }
+ if(mode==='walk'){
+  const elapsed=t-start,duration=3.1,p=Math.min(elapsed/duration,1),ease=p*p*(3-2*p);
+  alen.root.position.x=-1.05+ease*.42;cristal.root.position.x=.95-ease*.34;
+  for(const d of [alen,cristal]){
+   const stride=elapsed*8.5,step=Math.sin(stride),lift=Math.max(0,Math.cos(stride))*.055;
+   d.body.rotation.z=step*.065;d.body.position.y=.025+Math.abs(step)*.045;
+   d.legs[0].rotation.x=step*.58;d.legs[1].rotation.x=-step*.58;
+   d.legs[0].position.y=.38+lift;d.legs[1].position.y=.38+Math.max(0,-Math.cos(stride))*.055;
+   d.arms[0].rotation.z=-step*.25;d.arms[1].rotation.z=step*.25;
+  }
+  if(p>=1){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.body.rotation.z=0;d.body.position.y=0;d.legs.forEach(l=>{l.rotation.x=0;l.position.y=.38});d.arms.forEach(a=>a.rotation.z=0)}}
+ }
  if(mode==='hug'){
   const elapsed=t-start,approach=Math.min(elapsed/.8,1),release=Math.max(0,Math.min((elapsed-1.35)/.8,1)),hold=approach*(1-release);
   alen.root.position.x=-1.05+hold*.48;cristal.root.position.x=.95-hold*.48;
-  for(const d of [alen,cristal]){d.arms[0].rotation.z=.9*hold;d.arms[1].rotation.z=-.9*hold;d.body.rotation.y=(d===alen ? .12 : -.12)*hold}
-  if(elapsed>=2.15){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.arms.forEach(a=>a.rotation.set(0,0,0));d.body.rotation.set(0,0,0)}}
+  for(const d of [alen,cristal]){d.arms[0].rotation.z=-1.02*hold;d.arms[1].rotation.z=1.02*hold;d.body.rotation.y=(d===alen ? .16 : -.16)*hold;d.head.rotation.z=(d===alen ? .1 : -.1)*hold;d.body.position.y=.035*Math.sin(Math.PI*hold)}
+  if(elapsed>=2.95){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.arms.forEach(a=>a.rotation.set(0,0,0));d.body.rotation.set(0,0,0);d.head.rotation.set(0,0,0);d.body.position.y=0}}
  }
  star.rotation.y=t*.6;star.position.y=2.82+Math.sin(t*2)*.05;renderer.render(scene,camera)}
 function trigger(m){
  mode=m;start=clock.getElapsedTime();
  // Reset the pose before every new interaction so animations never inherit a stuck limb.
- for(const d of [alen,cristal]){d.arms.forEach(a=>{a.rotation.set(0,0,0)});d.legs.forEach(l=>{l.rotation.set(0,0,0)});d.body.rotation.set(0,0,0)}
+ for(const d of [alen,cristal]){d.arms.forEach(a=>{a.rotation.set(0,0,0)});d.legs.forEach(l=>{l.rotation.set(0,0,0);l.position.y=.38});d.body.rotation.set(0,0,0);d.head.rotation.set(0,0,0);d.body.position.y=0}
  if(m==='wave'){document.getElementById('dollsMessage').textContent='¡Hola! Alen y Cristal te saludan desde su casita ♡'}
  if(m==='walk'){document.getElementById('dollsMessage').textContent='¡Vamos a pasear entre las luces y los regalos!'}
  if(m==='hug'){document.getElementById('dollsMessage').textContent='Un abrazo calentito bajo el arbolito ♡'}
