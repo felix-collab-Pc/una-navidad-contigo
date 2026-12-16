@@ -1338,7 +1338,7 @@ for(let i=0;i<3;i++){const g=box(tree,[pink,gold,mat(0xa8c8ad)][i],-.65+i*.62,.1
 function makeDoll(isGirl,x){
  const root=new THREE.Group();root.position.set(x,0,.35);scene.add(root);
  const body=new THREE.Group();root.add(body);
- const outfit=isGirl?mat(0xf0b8cf,.62):mat(0x8e405b,.68);
+ const outfit=isGirl?mat(0xb83243,.62):mat(0x8e3045,.68);
  const torso=mesh(new THREE.CapsuleGeometry(.38,.48,8,20),outfit,body,0,.79,0);torso.scale.set(1,.9,.8);
  if(isGirl){mesh(new THREE.CylinderGeometry(.31,.52,.38,32),outfit,body,0,.48,0);const collar=mesh(new THREE.TorusGeometry(.22,.055,8,32,Math.PI),white,body,0,1.13,.24);collar.rotation.x=Math.PI;sphere(body,white,0,1.13,.32,.07,.09,.06)}
  else box(body,white,0,1.12,.28,.28,.09,.06);
@@ -1422,6 +1422,23 @@ function makeDoll(isGirl,x){
    tip.rotation.z=(finger-1)*.18;
   }
   arms.push(pivot);
+ }
+ // Ropa navideña: ambos llevan prendas rojas de invierno con motivos festivos en relieve.
+ const pine=mat(0x245b43,.72),pineLight=mat(0x347454,.62),starMat=mat(0xffd36a,.38);
+ const treeY=.82,treeZ=.365;
+ for(let tier=0;tier<3;tier++){
+  const cone=mesh(new THREE.ConeGeometry(.105-tier*.018,.17,7),tier===1?pineLight:pine,body,0,treeY-tier*.105,treeZ);
+  cone.rotation.x=-.12;
+ }
+ sphere(body,starMat,0,treeY+.105,treeZ+.025,.045,.045,.025);
+ for(const side of [-1,1]){
+  sphere(body,starMat,side*.19,.78,treeZ+.018,.027,.027,.018);
+  sphere(body,white,side*.19,.67,treeZ+.018,.022,.022,.016);
+ }
+ const cuffMat=mat(0xf1dfc5,.72);
+ for(const side of [-1,1]){
+  const cuff=mesh(new THREE.TorusGeometry(.105,.025,6,18),cuffMat,body,side*.43,.89,.01);
+  cuff.rotation.y=Math.PI/2;
  }
  // Small outfit details make the silhouettes feel designed rather than plain primitives.
  if(isGirl){
