@@ -1382,10 +1382,32 @@ function makeDoll(isGirl,x){
   box(head,dark,0,-.01,.68,.16,.035,.035);
  }
  }
- for(const side of [-1,1]){sphere(head,black,side*.32,-.13,.65,.135,.205,.075);sphere(head,white,side*.32-.035,-.055,.718,.035,.045,.018);sphere(head,pink,side*.52,-.36,.57,.16,.07,.025)}
- const smile=mesh(new THREE.TorusGeometry(.095,.014,6,24,Math.PI),brown,head,0,-.39,.68);smile.rotation.z=Math.PI;
- const arms=[];for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.34,1.14,0);body.add(pivot);const sleeve=mesh(new THREE.CapsuleGeometry(.105,.43,5,12),outfit,pivot,side*.08,-.27,0);sleeve.rotation.z=side*-.22;sphere(pivot,skin,side*.13,-.52,.02,.12,.12,.12);arms.push(pivot)}
- return {root,body,head,arms,legs};
+ // Rounded ears, layered eye details, soft eyebrows and a tiny sculpted nose.
+ for(const side of [-1,1]){
+  sphere(head,skin,side*.84,-.02,.02,.17,.22,.16);
+  sphere(head,pink,side*.87,-.025,.12,.075,.12,.035);
+  sphere(head,black,side*.32,-.13,.65,.135,.205,.075);
+  sphere(head,white,side*.32-.035,-.055,.718,.035,.045,.018);
+  sphere(head,white,side*.32+.045,-.19,.72,.014,.018,.012);
+  sphere(head,pink,side*.52,-.36,.57,.16,.07,.025);
+  const brow=mesh(new THREE.CapsuleGeometry(.025,.15,4,8),shade,head,side*.32,.13,.63);brow.rotation.z=side*-.12;
+ }
+ sphere(head,skin,0,-.27,.69,.075,.055,.06);
+ const smile=mesh(new THREE.TorusGeometry(.095,.014,6,24,Math.PI),brown,head,0,-.405,.675);smile.rotation.z=Math.PI;
+ const arms=[];for(const side of [-1,1]){
+  const pivot=new THREE.Group();pivot.position.set(side*.34,1.14,0);body.add(pivot);
+  const sleeve=mesh(new THREE.CapsuleGeometry(.105,.43,5,12),outfit,pivot,side*.08,-.27,0);sleeve.rotation.z=side*-.22;
+  sphere(pivot,skin,side*.13,-.52,.02,.12,.12,.12);arms.push(pivot);
+ }
+ // Small outfit details make the silhouettes feel designed rather than plain primitives.
+ if(isGirl){
+  for(let i=0;i<3;i++)sphere(body,gold,0,.91-i*.13,.315,.035,.035,.018);
+  const bow=sphere(body,pink,0,1.15,.34,.11,.065,.035);bow.rotation.z=.3;
+ }else{
+  box(body,mat(0x9b394a),0,.91,.32,.12,.35,.035);
+  for(let i=0;i<2;i++)sphere(body,gold,0,.94-i*.12,.35,.025,.025,.018);
+ }
+ return {root,body,head,arms,legs,blink:Math.random()*4};
 }
 const alen=makeDoll(false,-1.05),cristal=makeDoll(true,.95);
 cristal.root.scale.setScalar(.98);
@@ -1393,12 +1415,24 @@ const giftGlow=new THREE.PointLight(0xffd9a2,8,4);giftGlow.position.set(3,2,1);s
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 new ResizeObserver(resize).observe(stage);resize();
 let mode='idle',start=0,raf=0,alive=true;const clock=new THREE.Clock();
-function animate(){if(!alive)return;raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();for(const d of [alen,cristal]){d.body.position.y=Math.sin(t*2+d.root.position.x)*.025;d.head.rotation.z=Math.sin(t*1.4+d.root.position.x)*.025}
- if(mode==='wave'){const p=Math.min((t-start)/1.7,1);for(const d of [alen,cristal])d.arms[1].rotation.z=-Math.sin(p*Math.PI*5)*.95;if(p>=1){mode='idle';for(const d of [alen,cristal])d.arms[1].rotation.z=0}}
- if(mode==='walk'){const p=Math.min((t-start)/1.8,1);alen.root.position.x=-1.05+Math.sin(p*Math.PI)*.45;cristal.root.position.x=.95-Math.sin(p*Math.PI)*.35;for(const d of [alen,cristal]){d.body.rotation.z=Math.sin(t*12)*.08;d.legs[0].rotation.x=Math.sin(t*12)*.45;d.legs[1].rotation.x=-Math.sin(t*12)*.45;}if(p>=1){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.body.rotation.z=0;d.legs[0].rotation.x=0;d.legs[1].rotation.x=0}}}
- if(mode==='hug'){const p=Math.min((t-start)/1.5,1);alen.root.position.x=-1.05+p*.48;cristal.root.position.x=.95-p*.48;if(p>=1.0){mode='idle';alen.root.position.x=-.57;cristal.root.position.x=.47;setTimeout(()=>{alen.root.position.x=-1.05;cristal.root.position.x=.95},500)}}
+function animate(){if(!alive)return;raf=requestAnimationFrame(animate);const t=clock.getElapsedTime();for(const d of [alen,cristal]){
+  d.body.position.y=Math.sin(t*2+d.root.position.x)*.025;
+  d.head.rotation.z=Math.sin(t*1.4+d.root.position.x)*.025;
+  // Natural blink: briefly compress the eye region, then restore it.
+  const blink=((t+d.blink)%4.2);d.head.children.forEach(o=>{if(o.geometry?.type==='SphereGeometry'&&o.material===black)o.scale.y=blink<.16?.025:.205});
+ }
+ if(mode==='wave'){const p=Math.min((t-start)/2.2,1);for(const d of [alen,cristal]){d.arms[1].rotation.z=-.18-Math.sin(p*Math.PI*6)*.78;d.arms[1].rotation.x=-.18}if(p>=1){mode='idle';for(const d of [alen,cristal]){d.arms[1].rotation.z=0;d.arms[1].rotation.x=0}}}
+ if(mode==='walk'){const p=Math.min((t-start)/2.1,1);alen.root.position.x=-1.05+Math.sin(p*Math.PI)*.45;cristal.root.position.x=.95-Math.sin(p*Math.PI)*.35;for(const d of [alen,cristal]){const stride=t*10;d.body.rotation.z=Math.sin(stride)*.055;d.legs[0].rotation.x=Math.sin(stride)*.52;d.legs[1].rotation.x=-Math.sin(stride)*.52;d.arms[0].rotation.z=Math.sin(stride)*.28;d.arms[1].rotation.z=-Math.sin(stride)*.28;}if(p>=1){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.body.rotation.z=0;d.legs[0].rotation.x=0;d.legs[1].rotation.x=0;d.arms[0].rotation.z=0;d.arms[1].rotation.z=0}}}
+ if(mode==='hug'){const p=Math.min((t-start)/1.5,1);alen.root.position.x=-1.05+p*.48;cristal.root.position.x=.95-p*.48;for(const d of [alen,cristal]){d.arms[0].rotation.z=.9*p;d.arms[1].rotation.z=-.9*p;d.body.rotation.y=(d===alen?.12:-.12)*p}if(p>=1){mode='idle';alen.root.position.x=-.57;cristal.root.position.x=.47;for(const d of [alen,cristal]){d.arms[0].rotation.z=.9;d.arms[1].rotation.z=-.9;d.body.rotation.y=d===alen?.12:-.12}}}
  star.rotation.y=t*.6;star.position.y=2.82+Math.sin(t*2)*.05;renderer.render(scene,camera)}
-function trigger(m){mode=m;start=clock.getElapsedTime();if(m==='wave')document.getElementById('dollsMessage').textContent='¡Hola! Alen y Cristal te saludan desde su casita ♡';if(m==='walk')document.getElementById('dollsMessage').textContent='¡Vamos a pasear entre las luces y los regalos!';if(m==='hug')document.getElementById('dollsMessage').textContent='Un abrazo calentito bajo el arbolito ♡'}
+function trigger(m){
+ mode=m;start=clock.getElapsedTime();
+ // Reset the pose before every new interaction so animations never inherit a stuck limb.
+ for(const d of [alen,cristal]){d.arms.forEach(a=>{a.rotation.set(0,0,0)});d.legs.forEach(l=>{l.rotation.set(0,0,0)});d.body.rotation.set(0,0,0)}
+ if(m==='wave'){document.getElementById('dollsMessage').textContent='¡Hola! Alen y Cristal te saludan desde su casita ♡'}
+ if(m==='walk'){document.getElementById('dollsMessage').textContent='¡Vamos a pasear entre las luces y los regalos!'}
+ if(m==='hug'){document.getElementById('dollsMessage').textContent='Un abrazo calentito bajo el arbolito ♡'}
+}
 document.getElementById('dollsWave').onclick=()=>trigger('wave');document.getElementById('dollsWalk').onclick=()=>trigger('walk');document.getElementById('dollsHug').onclick=()=>trigger('hug');
 document.addEventListener('visibilitychange',()=>{alive=!document.hidden;if(alive){clock.start();animate()}else cancelAnimationFrame(raf)});
 animate();
