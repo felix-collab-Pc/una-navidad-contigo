@@ -1426,7 +1426,7 @@ function animate(){if(!alive)return;raf=requestAnimationFrame(animate);const t=c
  if(mode==='hug'){
   const elapsed=t-start,approach=Math.min(elapsed/.8,1),release=Math.max(0,Math.min((elapsed-1.35)/.8,1)),hold=approach*(1-release);
   alen.root.position.x=-1.05+hold*.48;cristal.root.position.x=.95-hold*.48;
-  for(const d of [alen,cristal]){d.arms[0].rotation.z=.9*hold;d.arms[1].rotation.z=-.9*hold;d.body.rotation.y=(d===alen?.12:-.12)*hold}
+  for(const d of [alen,cristal]){d.arms[0].rotation.z=.9*hold;d.arms[1].rotation.z=-.9*hold;d.body.rotation.y=(d===alen ? .12 : -.12)*hold}
   if(elapsed>=2.15){mode='idle';alen.root.position.x=-1.05;cristal.root.position.x=.95;for(const d of [alen,cristal]){d.arms.forEach(a=>a.rotation.set(0,0,0));d.body.rotation.set(0,0,0)}}
  }
  star.rotation.y=t*.6;star.position.y=2.82+Math.sin(t*2)*.05;renderer.render(scene,camera)}
