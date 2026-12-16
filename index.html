@@ -1301,7 +1301,14 @@ render();receive();
 (async()=>{
 const stage=document.getElementById('alen3DStage');if(!stage)return;
 try{
-const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').catch(()=>import('https://unpkg.com/three@0.170.0/build/three.module.js'));
+const loadThree=()=>Promise.race([
+ import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
+  .catch(()=>import('https://unpkg.com/three@0.170.0/build/three.module.js'))
+  .catch(()=>import('https://esm.sh/three@0.170.0')),
+ new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tiempo de espera agotado al cargar Three.js')),10000))
+]);
+const THREE=await loadThree();
+if(!window.WebGLRenderingContext)throw new Error('Este navegador no ofrece WebGL');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xf5e6e2);scene.fog=new THREE.Fog(0xf5e6e2,9,18);
 const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,3.5,10.8);camera.lookAt(0,1.55,0);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;stage.appendChild(renderer.domElement);
@@ -1479,7 +1486,30 @@ document.addEventListener('visibilitychange',()=>{alive=!document.hidden;if(aliv
 animate();
 }catch(error){
  console.error('No se pudo iniciar la escena 3D de Alen y Cristal:',error);
- stage.innerHTML='<div style="height:100%;min-height:320px;display:grid;place-items:center;padding:24px;text-align:center;color:#553b43;background:linear-gradient(145deg,#f8e8e2,#e9d6d1);font:600 15px/1.5 system-ui">No se pudo cargar la escena 3D. Comprueba tu conexión y vuelve a abrir la página. ♡</div>';
+ stage.innerHTML=`<div class="alen-scene-backup" role="img" aria-label="Alen y Cristal en una habitación navideña"><style>
+.alen-scene-backup{height:100%;min-height:320px;position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#f8e8e5 0%,#f3d9d2 72%,#c58f85 72%);perspective:900px;font-family:system-ui}
+.alen-scene-backup:before{content:"";position:absolute;inset:12% 7% 28%;border:8px solid #fff0e7;border-radius:8px;background:linear-gradient(#b8d5df 0 65%,#e9f0e9 66%);box-shadow:0 0 0 2px #d8a9a0;transform:rotateY(-3deg)}
+.alen-backup-lights{position:absolute;z-index:2;left:8%;right:8%;top:13%;height:26px;border-top:5px dotted #b17b55;border-radius:50%}
+.alen-backup-star{position:absolute;z-index:3;right:15%;top:12%;font-size:30px;color:#e4ad4c;text-shadow:0 2px 5px #fff}
+.alen-backup-tree{position:absolute;z-index:3;right:10%;bottom:24%;width:0;height:0;border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:175px solid #367253;filter:drop-shadow(0 5px 3px #76534a)}
+.alen-backup-tree:before{content:"";position:absolute;left:-7px;top:168px;width:14px;height:35px;background:#80513b}
+.alen-backup-tree:after{content:"✦  •  ✧  •  ✦";position:absolute;left:-48px;top:65px;width:96px;color:#f5d58a;font-size:21px;line-height:35px;text-align:center}
+.alen-backup-dolls{position:absolute;z-index:4;left:12%;right:23%;bottom:18%;display:flex;align-items:end;justify-content:center;gap:clamp(10px,7vw,55px)}
+.alen-backup-doll{position:relative;width:clamp(75px,20vw,112px);height:190px;transform:rotateY(-8deg);filter:drop-shadow(0 8px 5px #76504a55)}
+.alen-backup-head{position:absolute;z-index:3;top:0;left:5%;width:90%;height:105px;border-radius:48% 48% 45% 45%;background:radial-gradient(circle at 35% 28%,#ffe8d9,#eebda9 75%);border:3px solid #9a635a}
+.alen-backup-head:before{content:"";position:absolute;inset:-7px -4px 48px;border-radius:50% 50% 20% 20%;background:#2a1b20;z-index:-1}
+.alen-backup-head:after{content:"●   ●";white-space:pre;position:absolute;left:21%;top:47px;color:#33252a;font-size:15px;letter-spacing:7px;text-shadow:0 0 1px #33252a}
+.alen-backup-body{position:absolute;left:17%;bottom:0;width:66%;height:105px;border-radius:32px 32px 18px 18px;background:linear-gradient(90deg,#9b4563,#d58aa5,#9b4563);border:2px solid #9a635a}
+.alen-backup-doll.alen .alen-backup-body{background:linear-gradient(90deg,#713449,#a34e68,#713449)}
+.alen-backup-doll.cristal .alen-backup-head:before{background:#211519;inset:-8px -5px 17px;border-radius:48% 48% 20% 20%}
+.alen-backup-doll.cristal .alen-backup-head:after{content:"◉   ◉";color:#30212a}
+.alen-backup-glasses{position:absolute;z-index:4;top:48px;left:20%;width:60%;height:21px;border:2px solid #d5a64f;border-radius:10px}
+.alen-backup-glasses:after{content:"";position:absolute;left:48%;top:7px;width:8px;border-top:2px solid #d5a64f}
+.alen-backup-gift{position:absolute;z-index:4;bottom:16%;left:25%;width:48px;height:39px;background:#d58ca8;border:3px solid #fff0dd;box-shadow:inset 0 0 0 5px #d58ca8}
+.alen-backup-gift:after{content:"";position:absolute;left:18px;top:-5px;width:8px;height:43px;background:#f6d89a}
+.alen-backup-caption{position:absolute;z-index:5;bottom:5%;left:0;right:0;text-align:center;color:#694b50;font-size:13px;font-weight:700}
+@media(max-width:430px){.alen-scene-backup{min-height:310px}.alen-backup-doll{height:165px}.alen-backup-head{height:92px}.alen-backup-body{height:90px}.alen-backup-tree{border-left-width:48px;border-right-width:48px;border-bottom-width:145px}}
+</style><div class="alen-backup-lights"></div><div class="alen-backup-star">✦</div><div class="alen-backup-tree"></div><div class="alen-backup-dolls"><div class="alen-backup-doll alen"><div class="alen-backup-head"></div><div class="alen-backup-body"></div></div><div class="alen-backup-doll cristal"><div class="alen-backup-head"></div><div class="alen-backup-glasses"></div><div class="alen-backup-body"></div></div></div><div class="alen-backup-gift"></div><div class="alen-backup-caption">Alen y Cristal · Nuestra Navidad ♡</div></div>`;
 }
 })();
 </script></body></html>
