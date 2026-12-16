@@ -1330,7 +1330,7 @@ for(let i=0;i<3;i++){const g=box(tree,[pink,gold,mat(0xa8c8ad)][i],-.65+i*.62,.1
 function makeDoll(isGirl,x){
  const root=new THREE.Group();root.position.set(x,0,.35);scene.add(root);
  const body=new THREE.Group();root.add(body);
- const outfit=isGirl?mat(0x17151b,.62):mat(0x17151b,.68);
+ const outfit=isGirl?mat(0xf0b8cf,.62):mat(0x8e405b,.68);
  const torso=mesh(new THREE.CapsuleGeometry(.38,.48,8,20),outfit,body,0,.79,0);torso.scale.set(1,.9,.8);
  if(isGirl){mesh(new THREE.CylinderGeometry(.31,.52,.38,32),outfit,body,0,.48,0);const collar=mesh(new THREE.TorusGeometry(.22,.055,8,32,Math.PI),white,body,0,1.13,.24);collar.rotation.x=Math.PI;sphere(body,white,0,1.13,.32,.07,.09,.06)}
  else box(body,white,0,1.12,.28,.28,.09,.06);
@@ -1371,19 +1371,19 @@ function makeDoll(isGirl,x){
   }
   // Long dark side sections fall past the jaw and over her shoulders.
   for(const side of [-1,1]){
-    tapered([[side*.69,.32,.12],[side*.82,-.12,.16],[side*.88,-.62,.19],[side*.83,-1.08,.22]],.2,shade);
-    tapered([[side*.77,.2,.2],[side*.92,-.27,.23],[side*.9,-.77,.25],[side*.85,-1.15,.25]],.09,hair);
+    tapered([[side*.69,.32,.12],[side*.82,-.12,.16],[side*.88,-.48,.19],[side*.83,-.88,.22]],.2,shade);
+    tapered([[side*.77,.2,.2],[side*.92,-.27,.23],[side*.9,-.62,.25],[side*.85,-.94,.25]],.09,hair);
   }
   sphere(head,hair,0,-.62,-.34,.78,.45,.4);
   const hairBackPivot=new THREE.Group();hairBackPivot.position.set(0,.88,-.36);body.add(hairBackPivot);const back=mesh(new THREE.CapsuleGeometry(.57,.8,8,16),hair,hairBackPivot,0,0,0);back.scale.set(1,.95,.72);
-  // Large dark glasses remain visible beneath the fringe.
+  // Delicate gold glasses remain visible beneath the fringe.
   for(const side of [-1,1]){
-    const rim=mesh(new THREE.TorusGeometry(.235,.027,10,40),dark,head,side*.31,-.015,.68);rim.scale.set(1,.9,1);
-    const temple=mesh(new THREE.CapsuleGeometry(.018,.28,4,8),dark,head,side*.54,-.005,.37);
+    const rim=mesh(new THREE.TorusGeometry(.235,.027,10,40),gold,head,side*.31,-.015,.68);rim.scale.set(1,.9,1);
+    const temple=mesh(new THREE.CapsuleGeometry(.018,.28,4,8),gold,head,side*.54,-.005,.37);
     temple.rotation.y=side*-.72;temple.rotation.z=side*-.12;
   }
-  const bridge=mesh(new THREE.CapsuleGeometry(.018,.105,4,8),dark,head,0,-.005,.72);bridge.rotation.z=Math.PI/2;
-  box(head,dark,0,-.01,.68,.16,.035,.035);
+  const bridge=mesh(new THREE.CapsuleGeometry(.018,.105,4,8),gold,head,0,-.005,.72);bridge.rotation.z=Math.PI/2;
+  box(head,gold,0,-.01,.68,.16,.035,.035);
  }
  // Rounded ears, layered eye details, soft eyebrows and a tiny sculpted nose.
  for(const side of [-1,1]){
@@ -1415,7 +1415,7 @@ function makeDoll(isGirl,x){
   for(let i=0;i<3;i++)sphere(body,gold,0,.91-i*.13,.315,.035,.035,.018);
   sphere(head,pink,.57,.61,.49,.12,.075,.055);sphere(head,pink,.69,.62,.49,.09,.055,.045);sphere(head,gold,.63,.62,.545,.035,.035,.025);
  }else{
-  box(body,mat(0x9b394a),0,.91,.32,.12,.35,.035);
+  box(body,mat(0xf0d5b7),0,.91,.32,.28,.12,.045);
   for(let i=0;i<2;i++)sphere(body,gold,0,.94-i*.12,.35,.025,.025,.018);
  }
  return {root,body,head,arms,legs,smile,brows,hairBackPivot:isGirl?hairBackPivot:null,blink:Math.random()*4};
