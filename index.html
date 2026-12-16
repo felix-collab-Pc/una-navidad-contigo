@@ -1378,5 +1378,5 @@ function trigger(m){mode=m;start=clock.getElapsedTime();if(m==='wave')document.g
 document.getElementById('dollsWave').onclick=()=>trigger('wave');document.getElementById('dollsWalk').onclick=()=>trigger('walk');document.getElementById('dollsHug').onclick=()=>trigger('hug');
 document.addEventListener('visibilitychange',()=>{alive=!document.hidden;if(alive){clock.start();animate()}else cancelAnimationFrame(raf)});
 animate();
-})().catch(e=>{console.error('3D chibi scene:',e);const m=document.getElementById('dollsMessage');if(m)m.textContent='Activa la conexión para cargar nuestra casita 3D ♡'});
+})();
 </script></body></html>
