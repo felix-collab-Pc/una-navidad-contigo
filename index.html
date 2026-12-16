@@ -1329,45 +1329,47 @@ for(let i=0;i<3;i++){const g=box(tree,[pink,gold,mat(0xa8c8ad)][i],-.65+i*.62,.1
 function makeDoll(isGirl,x){
  const root=new THREE.Group();root.position.set(x,0,.35);scene.add(root);
  const body=new THREE.Group();root.add(body);
- const torso=mesh(new THREE.CapsuleGeometry(.38,.48,6,16),dark,body,0,.78,0);torso.scale.set(1,.85,.75);
- sphere(body,dark,0,.48,0,.42,.18,.32);
- // little legs and shoes
- for(const side of [-1,1]){mesh(new THREE.CapsuleGeometry(.105,.35,4,10),skin,body,side*.2,.27,0);sphere(body,dark,side*.2,.09,.1,.17,.1,.25)}
- // head oversized
- const head=new THREE.Group();head.position.set(0,2.05,0);body.add(head);
- sphere(head,skin,0,0,0,.88,.82,.72);
- // hair cap and rear volume
- sphere(head,hair,0,.48,-.13,.91,.62,.78);
- // fringe separated curved locks framing the forehead, classic center-parted curtains for Alen
- const strandMat=mat(isGirl?0x3a2526:0x4a302d,.58),shine=mat(isGirl?0x563b3a:0x624442,.58);
- function lock(pts,r=.012,material=shine){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));mesh(new THREE.TubeGeometry(curve,24,r,8,false),material,head)}
- function curtain(side,wide){
-   const sh=new THREE.Shape();sh.moveTo(0,.59);sh.bezierCurveTo(side*.12,.67,side*.38,.62,side*wide,.43);sh.bezierCurveTo(side*(wide+.05),.18,side*(wide-.05),-.03,side*(wide-.2),-.18);sh.bezierCurveTo(side*(wide-.3),-.02,side*.18,.25,0,.59);
-   const panel=mesh(new THREE.ShapeGeometry(sh,24),strandMat,head,0,0,.645);panel.material.side=THREE.DoubleSide;
+ const outfit=isGirl?mat(0x17151b,.62):mat(0x17151b,.68);
+ const torso=mesh(new THREE.CapsuleGeometry(.38,.48,8,20),outfit,body,0,.79,0);torso.scale.set(1,.9,.8);
+ if(isGirl){mesh(new THREE.CylinderGeometry(.31,.52,.38,32),outfit,body,0,.48,0);const collar=mesh(new THREE.TorusGeometry(.22,.055,8,32,Math.PI),white,body,0,1.13,.24);collar.rotation.x=Math.PI;sphere(body,white,0,1.13,.32,.07,.09,.06)}
+ else box(body,white,0,1.12,.28,.28,.09,.06);
+ for(const side of [-1,1]){mesh(new THREE.CapsuleGeometry(.105,.34,5,12),skin,body,side*.2,.25,0);sphere(body,outfit,side*.2,.075,.12,.18,.095,.27)}
+ const head=new THREE.Group();head.position.set(0,2.05,0);body.add(head);sphere(head,skin,0,0,0,.88,.82,.72);sphere(head,hair,0,.46,-.15,.94,.66,.8);
+ const shade=mat(isGirl?0x392426:0x382322,.48),highlight=mat(isGirl?0x604443:0x654743,.48);
+ function tapered(points,radius,material,parent=head){
+  const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),segments=28,sides=9,frames=curve.computeFrenetFrames(segments,false),v=[],n=[],uv=[],idx=[];
+  for(let j=0;j<=segments;j++){const t=j/segments,p=curve.getPointAt(t),rad=radius*(.1+.9*Math.pow(1-t,.7));for(let k=0;k<=sides;k++){const q=k/sides*Math.PI*2,N=frames.normals[j].clone().multiplyScalar(Math.cos(q)).add(frames.binormals[j].clone().multiplyScalar(Math.sin(q))),P=p.clone().addScaledVector(N,rad);v.push(P.x,P.y,P.z);n.push(N.x,N.y,N.z);uv.push(k/sides,t);if(j<segments&&k<sides){const z=j*(sides+1)+k;idx.push(z,z+sides+1,z+1,z+sides+1,z+sides+2,z+1)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);mesh(g,material,parent);
  }
  if(!isGirl){
-   // Alen: classic scissor-cut libro / curtain haircut, softly parted in the centre.
-   // Full rounded crown, two natural curtain sections and tidy scissor-length sides.
-   curtain(-1,.53);curtain(1,.53);
-   sphere(head,hair,-.78,-.04,-.02,.18,.43,.5);sphere(head,hair,.78,-.04,-.02,.18,.43,.5);
-   sphere(head,hair,0,-.39,-.28,.64,.2,.43);
-   for(let j=0;j<6;j++){const y=.68-j*.075;lock([[-.68,y,.35],[-.45,y+.07,.48],[-.18,y+.02,.58],[-.035,y-.11,.66]]);lock([[.68,y,.35],[.45,y+.07,.48],[.18,y+.02,.58],[.035,y-.11,.66]])}
+  // Libro clásico a tijera: raya central visible, flequillo abierto en dos cortinas,
+  // volumen redondeado arriba y laterales llenos; no es un degradado.
+  for(const side of [-1,1]){
+   tapered([[0,.69,.59],[side*.12,.64,.69],[side*.3,.48,.73],[side*.46,.2,.69],[side*.53,-.1,.54]],.19,shade);
+   tapered([[side*.06,.67,.61],[side*.23,.56,.72],[side*.4,.32,.72],[side*.53,.03,.62]],.105,hair);
+   tapered([[side*.08,.69,.74],[side*.27,.47,.77],[side*.45,.2,.73]],.013,highlight);
+   sphere(head,hair,side*.79,-.05,-.02,.19,.43,.5);
+  }
+  sphere(head,hair,0,-.39,-.28,.64,.2,.43);
+  tapered([[0,.72,.59],[0,.55,.7],[0,.38,.73]],.014,highlight);
  }else{
-   // Cristal: long dark hair, full straight fringe and long locks framing her face.
-   curtain(-1,.56);curtain(1,.56);
-   sphere(head,hair,-.84,-.45,-.1,.22,.83,.32);sphere(head,hair,.84,-.43,-.1,.22,.82,.32);sphere(head,hair,0,-.58,-.37,.78,.34,.42);
-   for(let j=0;j<5;j++){const y=.67-j*.08;lock([[-.72,y,.34],[-.49,y+.06,.48],[-.22,y+.01,.58],[-.04,y-.12,.65]],.011);lock([[.72,y,.34],[.49,y+.06,.48],[.22,y+.01,.58],[.04,y-.12,.65]],.011)}
-   for(const side of [-1,1]){const rim=mesh(new THREE.TorusGeometry(.235,.025,10,40),dark,head,side*.31,-.015,.68);rim.scale.set(1,.9,1)}
-   box(head,dark,0,-.01,.68,.16,.035,.035);
+  // Cristal: flequillo abundante, cabello oscuro largo y mechones que caen
+  // por delante de los hombros, más la melena posterior.
+  for(const side of [-1,1]){
+   tapered([[0,.69,.58],[side*.15,.64,.69],[side*.36,.45,.73],[side*.5,.13,.66],[side*.52,-.12,.53]],.2,shade);
+   tapered([[side*.07,.68,.61],[side*.25,.55,.72],[side*.44,.3,.72],[side*.54,.02,.62]],.11,hair);
+   tapered([[side*.1,.7,.74],[side*.3,.47,.77],[side*.47,.18,.73]],.013,highlight);
+   tapered([[side*.7,.27,.12],[side*.84,-.15,.16],[side*.88,-.62,.19],[side*.83,-1.08,.22]],.2,shade);
+   tapered([[side*.77,.18,.2],[side*.92,-.27,.23],[side*.9,-.77,.25],[side*.85,-1.15,.25]],.09,hair);
+  }
+  sphere(head,hair,0,-.62,-.34,.78,.45,.4);
+  const back=mesh(new THREE.CapsuleGeometry(.57,.8,8,16),hair,body,0,.88,-.36);back.scale.set(1,.95,.72);
+  for(const side of [-1,1]){const rim=mesh(new THREE.TorusGeometry(.235,.027,10,40),dark,head,side*.31,-.015,.68);rim.scale.set(1,.9,1)}
+  box(head,dark,0,-.01,.68,.16,.035,.035);
  }
- // face: eyes, catchlights, blush, tiny smile
- for(const side of [-1,1]){sphere(head,black,side*.32,-.13,.65,.13,.2,.075);sphere(head,white,side*.32-.035,-.06,.718,.035,.045,.018);sphere(head,pink,side*.52,-.36,.57,.16,.07,.025)}
- const smile=mesh(new THREE.TorusGeometry(.105,.018,6,24,Math.PI),brown,head,0,-.39,.68);smile.rotation.z=Math.PI;
- // neck bow / small collar detail
- if(isGirl){sphere(body,white,0,1.38,.32,.12,.12,.08);sphere(body,white,-.12,1.32,.32,.13,.07,.07);sphere(body,white,.12,1.32,.32,.13,.07,.07)}
- // articulated arms
- const arms=[];
- for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.34,1.14,0);body.add(pivot);const arm=mesh(new THREE.CapsuleGeometry(.105,.43,4,10),dark,pivot,side*.08,-.27,0);arm.rotation.z=side*-.22; sphere(pivot,skin,side*.13,-.52,.02,.12,.12,.12);arms.push(pivot)}
+ for(const side of [-1,1]){sphere(head,black,side*.32,-.13,.65,.135,.205,.075);sphere(head,white,side*.32-.035,-.055,.718,.035,.045,.018);sphere(head,pink,side*.52,-.36,.57,.16,.07,.025)}
+ const smile=mesh(new THREE.TorusGeometry(.095,.014,6,24,Math.PI),brown,head,0,-.39,.68);smile.rotation.z=Math.PI;
+ const arms=[];for(const side of [-1,1]){const pivot=new THREE.Group();pivot.position.set(side*.34,1.14,0);body.add(pivot);const sleeve=mesh(new THREE.CapsuleGeometry(.105,.43,5,12),outfit,pivot,side*.08,-.27,0);sleeve.rotation.z=side*-.22;sphere(pivot,skin,side*.13,-.52,.02,.12,.12,.12);arms.push(pivot)}
  return {root,body,head,arms};
 }
 const alen=makeDoll(false,-1.05),cristal=makeDoll(true,.95);
