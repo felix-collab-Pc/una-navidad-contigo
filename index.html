@@ -1353,19 +1353,34 @@ function makeDoll(isGirl,x){
   sphere(head,hair,0,-.39,-.28,.64,.2,.43);
   tapered([[0,.72,.59],[0,.55,.7],[0,.38,.73]],.014,highlight);
  }else{
-  // Cristal: flequillo abundante, cabello oscuro largo y mechones que caen
-  // por delante de los hombros, más la melena posterior.
+  // Cristal: unmistakable full straight fringe (flequillo), not a centre-parted curtain.
+  // A smooth forehead panel sits across the brow; individual tapered locks add 3D texture.
+  const fringeShape=new THREE.Shape();
+  fringeShape.moveTo(-.67,.48);
+  fringeShape.bezierCurveTo(-.48,.72,.38,.72,.67,.48);
+  fringeShape.lineTo(.61,.16);
+  fringeShape.bezierCurveTo(.38,.10,-.38,.10,-.61,.16);
+  fringeShape.closePath();
+  const fringePanel=mesh(new THREE.ShapeGeometry(fringeShape,32),shade,head,0,0,.69);
+  fringePanel.material.side=THREE.DoubleSide;
+  for(let j=0;j<7;j++){
+    const x=-.53+j*.177;
+    tapered([[x*.8,.63,.66],[x,.49,.735],[x*1.02,.3,.75],[x*1.04,.13,.72]],.075,j%2?hair:shade);
+    tapered([[x*.8,.58,.755],[x,.38,.77],[x*1.03,.19,.765]],.009,highlight);
+  }
+  // Long dark side sections fall past the jaw and over her shoulders.
   for(const side of [-1,1]){
-   tapered([[0,.69,.58],[side*.15,.64,.69],[side*.36,.45,.73],[side*.5,.13,.66],[side*.52,-.12,.53]],.2,shade);
-   tapered([[side*.07,.68,.61],[side*.25,.55,.72],[side*.44,.3,.72],[side*.54,.02,.62]],.11,hair);
-   tapered([[side*.1,.7,.74],[side*.3,.47,.77],[side*.47,.18,.73]],.013,highlight);
-   tapered([[side*.7,.27,.12],[side*.84,-.15,.16],[side*.88,-.62,.19],[side*.83,-1.08,.22]],.2,shade);
-   tapered([[side*.77,.18,.2],[side*.92,-.27,.23],[side*.9,-.77,.25],[side*.85,-1.15,.25]],.09,hair);
+    tapered([[side*.69,.32,.12],[side*.82,-.12,.16],[side*.88,-.62,.19],[side*.83,-1.08,.22]],.2,shade);
+    tapered([[side*.77,.2,.2],[side*.92,-.27,.23],[side*.9,-.77,.25],[side*.85,-1.15,.25]],.09,hair);
   }
   sphere(head,hair,0,-.62,-.34,.78,.45,.4);
   const back=mesh(new THREE.CapsuleGeometry(.57,.8,8,16),hair,body,0,.88,-.36);back.scale.set(1,.95,.72);
-  for(const side of [-1,1]){const rim=mesh(new THREE.TorusGeometry(.235,.027,10,40),dark,head,side*.31,-.015,.68);rim.scale.set(1,.9,1)}
+  // Large dark glasses remain visible beneath the fringe.
+  for(const side of [-1,1]){
+    const rim=mesh(new THREE.TorusGeometry(.235,.027,10,40),dark,head,side*.31,-.015,.68);rim.scale.set(1,.9,1);
+  }
   box(head,dark,0,-.01,.68,.16,.035,.035);
+ }
  }
  for(const side of [-1,1]){sphere(head,black,side*.32,-.13,.65,.135,.205,.075);sphere(head,white,side*.32-.035,-.055,.718,.035,.045,.018);sphere(head,pink,side*.52,-.36,.57,.16,.07,.025)}
  const smile=mesh(new THREE.TorusGeometry(.095,.014,6,24,Math.PI),brown,head,0,-.39,.68);smile.rotation.z=Math.PI;
